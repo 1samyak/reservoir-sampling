@@ -1,30 +1,26 @@
-# Reservoir Sampling
+# Reservoir sampling
 
-Draw an unbiased fixed-size sample from an iterable of unknown length using Algorithm R, with optional seeded reproducibility.
+An event stream may be too large to load and its size may be unknown. Algorithm R keeps a fixed-size reservoir while giving each observed item position the same probability of being sampled, provided the stream ends after a finite number of observations.
 
-## Use
+## Example
 
-Python 3.10+; no external dependencies. From this directory:
+Python 3.10+, standard library:
 
 ```python
 from reservoir import sample_stream
-
-sample = sample_stream((i for i in range(100)), 5, seed=17)
-assert len(sample) == 5
-assert len(set(sample)) == 5
-assert sample == sample_stream(range(100), 5, seed=17)
+sample = sample_stream((f"event-{i}" for i in range(100)), 5, seed=17)
+print(sample)
+assert sample == sample_stream((f"event-{i}" for i in range(100)), 5, seed=17)
 ```
 
-## Tests
+```text
+['event-67', 'event-98', 'event-10', 'event-60', 'event-41']
+```
+
+Each new observation replaces a random reservoir position with probability `k/(i+1)` (zero-based `i`) once the reservoir is full. Runtime O(n), space O(k). Equal values at different positions can appear twice. The returned order is not stream order. A seed enables repeatable tests; the pseudorandom generator is not cryptographically secure.
 
 ```sh
 python -m unittest -v
 ```
-
-## Design and limitations
-
-Algorithm R selects item positions uniformly without replacement by replacing an existing reservoir entry with probability k/(i+1) at each later item. It takes O(n) time and O(k) memory. Equal values at different positions may appear in the sample. This is finite-stream sampling, not a method for obtaining a uniform result from an infinite stream. Python's pseudo-random generator is not cryptographically secure.
-
-## License
 
 MIT.
